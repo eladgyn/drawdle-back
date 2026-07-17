@@ -18,6 +18,9 @@ you can see everyone else's finished drawings too.
   `{"date": "...", "drawings": [{"player": "Alice", "image": "<base64 PNG>"}]}`.
 - `POST /api/drawings` — party. Body `{"date": "...", "player": "Alice", "image": "<base64 PNG>"}`.
   Resubmitting under the same name overwrites that day's entry.
+- `DELETE /api/drawings` — party. Body `{"date": "...", "player": "Alice"}`.
+  Removes that player's entry for the day (used by the in-game Delete
+  Drawing button).
 
 Admin routes require an `X-Admin-Key` header matching the `ADMIN_KEY`
 environment variable. Gallery routes require an `X-Party-Key` header

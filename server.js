@@ -221,6 +221,27 @@ app.post("/api/drawings", requireParty, (req, res) => {
   res.json({ ok: true, player: playerName, count: entries.length });
 });
 
+// DELETE /api/drawings -> { date, player } removes that player's drawing for the day
+app.delete("/api/drawings", requireParty, (req, res) => {
+  const { date, player } = req.body || {};
+  if (!date || !isValidDate(String(date))) {
+    return res.status(400).json({ error: "date must be YYYY-MM-DD" });
+  }
+  if (!player || typeof player !== "string") {
+    return res.status(400).json({ error: "player (string) required" });
+  }
+  const entries = loadIndex(date);
+  const match = entries.find((e) => e.player === player);
+  if (!match) {
+    return res.status(404).json({ error: "no drawing found for that player/date" });
+  }
+  const filePath = path.join(dayDir(date), match.file);
+  if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+  const remaining = entries.filter((e) => e.player !== player);
+  saveIndex(date, remaining);
+  res.json({ ok: true, removed: player, count: remaining.length });
+});
+
 app.get("/", (req, res) => {
   res.json({ ok: true, service: "drawdle-backend" });
 });
